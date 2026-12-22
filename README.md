@@ -1,172 +1,228 @@
 # VulnRadar – Network & Web Vulnerability Scanner
 
-A clean, modular, beginner-friendly Python cybersecurity internship mini-project that performs **defensive** TCP common-port checks, HTTP security header analysis, TLS certificate inspection, software version disclosure checks, and structured JSON/HTML reporting.
+A modular Python-based cybersecurity tool for defensive network and web security assessment. VulnRadar performs restricted TCP port scanning, HTTP security header analysis, TLS certificate inspection, software version checks, and generates structured JSON and HTML reports.
 
-> **Authorization Notice:** Use VulnRadar **only** on `localhost` or systems for which you have explicit written permission to assess. Non-localhost targets are blocked by default unless the `--authorized` flag is explicitly supplied.
+> **Authorization Notice:** Use VulnRadar only on `localhost` or systems for which you have explicit written permission to assess. Non-localhost targets require the `--authorized` flag.
 
----
+## Screenshots
+
+### 1. Scan Dashboard
+![VulnRadar Dashboard](screenshots/01-dashboard.png)
+
+### 2. Vulnerability Findings
+![Vulnerability Findings](screenshots/02-vulnerability-findings.png)
+
+### 3. Port Scan Results
+![Port Scan Results](screenshots/03-port-scan-results.png)
+
+### 4. Security Analysis
+![Security Analysis](screenshots/04-security-analysis.png)
 
 ## Features
 
-1. **Restricted Common TCP Port Scanner (`vulnradar/port_scanner.py`)**
-   - Scans a predefined list of 17 common TCP ports (no unrestricted or full-range scanning).
-   - Classifies ports as `open`, `closed`, `filtered` (timeout/unreachable), or `error`.
-   - Displays standard service names and uses configurable socket timeouts (`0.1`–`10.0s`).
+### 1. Restricted TCP Port Scanner
+- Scans a predefined list of 17 common TCP ports.
+- Identifies ports as open, closed, filtered, or error.
+- Uses configurable socket timeouts between 0.1 and 10 seconds.
+- Displays standard service names.
 
-2. **Web Security Scanner (`vulnradar/http_scanner.py`)**
-   - Checks HTTP and HTTPS availability and detects HTTP → HTTPS redirects.
-   - Evaluates five key security headers:
-     - `Content-Security-Policy`
-     - `Strict-Transport-Security` (evaluated on HTTPS responses)
-     - `X-Content-Type-Options`
-     - `X-Frame-Options`
-     - `Referrer-Policy`
-   - Flags basic directive misconfigurations (e.g., `X-Content-Type-Options` not set to `nosniff`).
-   - Detects version disclosure in `Server`, `X-Powered-By`, `X-AspNet-Version`, and `X-Generator`.
+### 2. HTTP & Web Security Scanner
+- Checks HTTP and HTTPS availability.
+- Detects HTTP-to-HTTPS redirects.
+- Evaluates five security headers:
+  - Content-Security-Policy
+  - Strict-Transport-Security
+  - X-Content-Type-Options
+  - X-Frame-Options
+  - Referrer-Policy
+- Identifies server and technology version disclosures.
+- Detects basic security header misconfigurations.
 
-3. **TLS / SSL Inspection (`vulnradar/tls_scanner.py`)**
-   - Validates certificate trust and hostname via Python's `ssl.create_default_context()`.
-   - Reports protocol version, cipher suite, subject, issuer, SANs, validity dates, and days remaining.
-   - Clearly reports expired certificates and validation failures.
+### 3. TLS / SSL Inspection
+- Validates certificate trust and hostname.
+- Reports TLS protocol version and cipher suite.
+- Inspects certificate subject, issuer, SANs, and validity dates.
+- Reports certificate expiry and validation failures.
 
-4. **Software Version Checks (`vulnradar/version_checker.py`)**
-   - Parses exposed product and version tokens from HTTP response headers.
-   - Flags only well-known End-of-Life (EOL) or legacy major branches as **`Potential Risk`** (never invents CVEs or vulnerability IDs).
-   - Clearly separates **`Confirmed`** findings from **`Potential Risk`** findings.
+### 4. Software Version Checks
+- Extracts product and version information from HTTP response headers.
+- Identifies known End-of-Life or legacy major versions.
+- Distinguishes confirmed findings from potential risks.
+- Does not invent CVE identifiers or claim unverified vulnerabilities.
 
-5. **Evidence-Backed Classification (`vulnradar/classifier.py`)**
-   - Classifies findings using **Critical**, **High**, **Medium**, **Low**, and **Informational**.
-   - Every finding includes a title, description, severity, confidence, evidence, and remediation.
+### 5. Evidence-Based Vulnerability Classification
 
-6. **Structured Reports (`vulnradar/reporter.py`)**
-   - Exports formatted **JSON** reports (`schema_version: "1.0"`).
-   - Exports standalone, responsive **HTML/CSS** reports (offline-ready with HTML escaping to prevent XSS from scanned header values).
+Findings are classified into:
+- Critical
+- High
+- Medium
+- Low
+- Informational
 
-7. **Beginner-Friendly CLI (`vulnradar/cli.py`)**
-   - Shows live scan progress, authorization banner, summary breakdown, and export options.
+Each finding includes a description, severity, confidence level, evidence, and remediation guidance.
 
----
+### 6. JSON & HTML Reporting
+- Generates structured JSON reports.
+- Creates responsive, standalone HTML reports.
+- Escapes dynamic HTML values to help prevent XSS through scanned header values.
+- Supports report export to specified paths.
+
+### 7. Command-Line Interface
+- Displays scan progress.
+- Shows authorization information.
+- Provides severity summaries.
+- Supports JSON and HTML report generation.
+
+## Technology Stack
+
+- **Language:** Python
+- **Networking:** Socket programming
+- **Web Analysis:** HTTP/HTTPS
+- **Security:** SSL/TLS certificate inspection
+- **Reporting:** JSON, HTML, CSS
+- **Testing:** Python unittest
 
 ## Project Structure
 
 ```text
 vulnradar/
 ├── vulnradar/
-│   ├── __init__.py          # Package metadata & version
-│   ├── __main__.py          # Allows `python -m vulnradar`
-│   ├── models.py            # Shared dataclasses, Severity/Confidence enums, COMMON_PORTS
-│   ├── validator.py         # Input validation, CIDR/range rejection, auth enforcement
-│   ├── port_scanner.py      # Predefined common TCP port scanner
-│   ├── http_scanner.py      # HTTP/HTTPS availability & security header checks
-│   ├── tls_scanner.py       # TLS/SSL certificate & expiry inspection
-│   ├── version_checker.py   # Header version extraction & conservative lifecycle checks
-│   ├── classifier.py        # Evidence-backed finding generator
-│   ├── reporter.py          # JSON and HTML/CSS report exporters
-│   └── cli.py               # Command-line interface
+│   ├── __init__.py
+│   ├── __main__.py
+│   ├── models.py
+│   ├── validator.py
+│   ├── port_scanner.py
+│   ├── http_scanner.py
+│   ├── tls_scanner.py
+│   ├── version_checker.py
+│   ├── classifier.py
+│   ├── reporter.py
+│   └── cli.py
 ├── tests/
+│   ├── __init__.py
 │   ├── test_validator.py
 │   ├── test_port_scanner.py
 │   ├── test_http_scanner.py
 │   ├── test_tls_scanner.py
 │   ├── test_version_checker.py
 │   ├── test_classifier.py
-│   └── test_reporter.py
+│   ├── test_reporter.py
 │   └── test_cli.py
+├── screenshots/
+│   ├── 01-dashboard.png
+│   ├── 02-vulnerability-findings.png
+│   ├── 03-port-scan-results.png
+│   └── 04-security-analysis.png
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
----
-
 ## Installation
 
-Requires **Python 3.10+** (tested on Python 3.12).
+**Requirements:** Python 3.10 or later.
+
+Clone the repository:
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/db036703-eng/vulnradar.git
 cd vulnradar
+```
+
+Create and activate a virtual environment:
+
+```bash
 python -m venv .venv
-# Windows PowerShell:
+```
+
+Windows PowerShell:
+
+```powershell
 .venv\Scripts\Activate.ps1
-# macOS / Linux:
-# source .venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
 pip install -r requirements.txt
 ```
 
----
-
 ## Usage
 
-### List predefined common TCP ports
+### List predefined ports
 
 ```bash
 python -m vulnradar --list-ports
 ```
 
-### Scan localhost (no extra flag required)
+### Scan localhost
 
 ```bash
 python -m vulnradar localhost
 ```
 
-### Scan a local test web server and export both JSON and HTML reports
+### Scan a local web server
 
 ```bash
 python -m vulnradar http://127.0.0.1:8000 --ports 80,443,8000,8080 --timeout 1.5 --output-dir reports
 ```
 
-### Export to specific report paths
+### Export JSON and HTML reports
 
 ```bash
 python -m vulnradar 127.0.0.1 --export-json reports/local.json --export-html reports/local.html
 ```
 
-### Scan an explicitly authorized non-localhost target
+### Scan an explicitly authorized external target
 
 ```bash
 python -m vulnradar https://authorized-target.example --authorized --output-dir reports
 ```
 
-### Skip port scan or web checks
+Only use this command when you have explicit permission to assess the target.
+
+### Skip selected scan modules
 
 ```bash
-python -m vulnradar localhost --skip-ports --http-port 8000
+python -m vulnradar localhost --skip-ports
+```
+
+```bash
 python -m vulnradar localhost --skip-web
 ```
 
----
-
 ## Running Tests
+
+Run the complete test suite:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
----
+**Test result:** 32 tests passed in the local Windows environment.
 
 ## Security & Scope Restrictions
 
-- Single target per run only; CIDR notation, IP ranges, wildcards, multiple hosts, and shell metacharacters are rejected.
-- Port scanning is strictly restricted to the predefined `COMMON_PORTS` list.
-- Non-localhost targets require the explicit `--authorized` confirmation flag.
-- **No** exploitation, brute-force, credential testing, stealth/SYN evasion, destructive checks, or arbitrary command execution.
-- All sockets and HTTP requests enforce bounded timeouts (`0.1`–`10.0s`).
-
----
+- Scans one target per run.
+- Rejects CIDR ranges, wildcards, and multiple-host input.
+- Restricts port scanning to predefined common ports.
+- Requires explicit authorization for non-localhost targets.
+- Does not perform exploitation, brute-force attacks, credential testing, stealth scanning, or destructive checks.
+- Uses bounded network timeouts.
 
 ## Limitations
 
-- Version checks rely solely on HTTP response headers; Linux distributions often backport security patches without updating banner versions. Therefore, EOL/legacy branch flags are reported as **Potential Risk** and no CVE IDs are asserted.
-- TCP `connect()` scanning cannot always distinguish between a silently dropped packet (firewall) and an unresponsive host, so timeouts are reported as `filtered`.
-- When TLS verification fails (e.g., self-signed certificate), Python's standard `ssl` module does not return the full parsed peer certificate dictionary; VulnRadar reports the exact verification error message honestly without silently bypassing validation.
-- HTTP checks inspect the initial response (`allow_redirects=False`) so HTTP→HTTPS redirects are accurately observed; deep application crawling and authenticated testing are outside scope.
+- Version checks rely on HTTP response headers. Operating-system distributions may backport security patches without changing version banners, so legacy-version findings are treated as potential risks.
+- TCP connection timeouts cannot reliably distinguish a silently dropped packet from an unresponsive host.
+- TLS certificate verification failures are reported without silently bypassing validation.
+- HTTP checks inspect the initial response rather than performing deep application crawling or authenticated testing.
+
+## Disclaimer
+
+VulnRadar is an educational and defensive security assessment project. It is not a replacement for a professional penetration test or comprehensive vulnerability assessment.
+
+Use it responsibly and only against systems you own or are authorized to test.
 
 ---
 
-## Screenshots
-
-Add screenshots of your terminal scan output and exported HTML report here:
-
-- `docs/screenshots/cli-scan.png` — *CLI scan progress and severity summary*
-- `docs/screenshots/html-report.png` — *Exported HTML vulnerability report dashboard*
+**Developed as a cybersecurity learning project.**
